@@ -13,6 +13,7 @@ export interface EmployeeStub {
   remCAporte: number;
   remSAporte: number;
   salarioFamiliar: number;
+  totalHaberes: number;
   totalDescuentos: number;
 }
 
@@ -30,7 +31,10 @@ export interface ComparisonResult {
   reported: number;
   difference: number;
   type: 'DV' | 'RT';
+  hasReportedValue?: boolean;
 }
+
+export type ControlSource = 'totrep' | 'op' | 'both';
 
 export interface ProcessingResult {
   employees: EmployeeStub[];
@@ -40,6 +44,48 @@ export interface ProcessingResult {
   totalsReported: Record<string, number>;
   reportedLiquido: number;
   calculatedLiquido: number;
+  calculatedHaberes: number;
+  reportedHaberes: number;
+  calculatedDescuentos: number;
+  reportedDescuentos: number;
+  controlSource: ControlSource;
+  controlFileName: string;
+  hasConceptBreakdown: boolean;
+  controlTotalsFound: boolean;
   comparisons: ComparisonResult[];
   hasDiscrepancies: boolean;
+}
+
+export type NameDiffStatus =
+  | 'match'
+  | 'name_mismatch'
+  | 'similar_name'
+  | 'only_a'
+  | 'only_b';
+
+export interface PayrollComparisonEntry {
+  key: string;
+  status: NameDiffStatus;
+  similarity: number;
+  diffReason: string;
+  empA: EmployeeStub | null;
+  empB: EmployeeStub | null;
+}
+
+export interface PayrollComparisonResult {
+  fileAName: string;
+  fileBName: string;
+  employeesA: EmployeeStub[];
+  employeesB: EmployeeStub[];
+  entries: PayrollComparisonEntry[];
+  stats: {
+    totalA: number;
+    totalB: number;
+    matches: number;
+    nameMismatches: number;
+    similarNames: number;
+    onlyA: number;
+    onlyB: number;
+    totalDifferences: number;
+  };
 }
